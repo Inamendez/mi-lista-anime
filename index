@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Lista de Anime</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111318; color: #f3f4f6; margin: 0; padding: 24px; }
+    h1 { margin-top: 0; }
+    .tabs button { padding: 8px 14px; margin-right: 8px; cursor: pointer; border: none; border-radius: 6px; background: #262b36; color: #fff; }
+    .tabs button.active { background: #3b82f6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+    .card { background: #1b1f27; border-radius: 10px; padding: 14px; display: flex; gap: 12px; }
+    .card img { width: 70px; height: 100px; object-fit: cover; border-radius: 6px; }
+    .seasons { font-size: 0.85rem; color: #9ca3af; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h1 id="page-title">Mi Lista de Anime</h1>
+  <div class="tabs">
+    <button class="active" data-status="CURRENT">Viendo</button>
+    <button data-status="COMPLETED">Vistos</button>
+    <button data-status="PLANNING">Quiero ver</button>
+  </div>
+  <div id="list" class="grid">Cargando lista desde AniList...</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
