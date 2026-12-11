@@ -1,31 +1,47 @@
 const ANILIST_USER = "inazauru";
 
-const FRANCHISE_OVERRIDES = {
-  "boku no hero academia": "Boku no Hero Academia",
-  "my hero academia": "Boku no Hero Academia"
-};
+// Agrega aquí cualquier título o parte del nombre para forzarlo a una misma franquicia
+const FRANCHISE_RULES = [
+  { match: ["boku no hero academia", "my hero academia"], name: "Boku no Hero Academia" },
+  { match: ["haikyuu"], name: "Haikyuu!!" },
+  { match: ["kuroshitsuji", "black butler"], name: "Kuroshitsuji" },
+  { match: ["psycho-pass", "psycho pass"], name: "Psycho-Pass" },
+  { match: ["nanatsu no taizai", "seven deadly sins"], name: "Nanatsu no Taizai" }
+];
 
 let currentTab = "CURRENT";
 let searchQuery = "";
 let groupedByStatus = { CURRENT: [], COMPLETED: [], PLANNING: [] };
 
 function getFranchiseName(media) {
-  const raw = (media.title.romaji || media.title.english || "").toLowerCase();
-  const cleaned = raw
+  const titles = [
+    media.title?.romaji,
+    media.title?.english,
+    ...(media.synonyms || [])
+  ]
+    .filter(Boolean)
+    .map((t) => t.toLowerCase());
+
+  const combined = titles.join(" | ");
+
+  for (const rule of FRANCHISE_RULES) {
+    if (rule.match.some((word) => combined.includes(word))) {
+      return rule.name;
+    }
+  }
+
+  const base = (media.title?.romaji || media.title?.english || "Sin título").toLowerCase();
+  const cleaned = base
     .replace(/\b(\d+)(st|nd|rd|th)\s+season\b/gi, "")
     .replace(/\bseason\s+\d+\b/gi, "")
     .replace(/\bpart\s+\d+\b/gi, "")
     .replace(/\bcour\s+\d+\b/gi, "")
     .replace(/\bthe final season\b/gi, "")
+    .replace(/\b(ii|iii|iv|v)\b$/gi, "")
     .replace(/[:\-–—]+$/g, "")
     .trim();
 
-  for (const key of Object.keys(FRANCHISE_OVERRIDES)) {
-    if (cleaned.includes(key) || raw.includes(key)) {
-      return FRANCHISE_OVERRIDES[key];
-    }
-  }
-  return (cleaned || media.title.romaji || "Sin título")
+  return (cleaned || media.title?.romaji || "Sin título")
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
@@ -42,6 +58,7 @@ async function fetchAniList() {
               id
               episodes
               title { romaji english }
+              synonyms
               coverImage { large }
             }
           }
@@ -81,7 +98,7 @@ async function fetchAniList() {
         }
 
         const item = bucket[status].get(key);
-        const title = media.title.english || media.title.romaji;
+        const title = media.title?.english || media.title?.romaji;
         item.progressSum += entry.progress || 0;
         item.episodesSum += media.episodes || 0;
         item.seasons.push(`${title} (${entry.progress || 0}/${media.episodes || "?"})`);
@@ -97,7 +114,7 @@ async function fetchAniList() {
     render();
   } catch (err) {
     document.getElementById("list").innerHTML =
-      `<div class="empty-state">No se pudo cargar la lista de AniList.</div>`;
+      `<div class="empty-state">No se pudo cargar la lista de @inazauru en AniList.</div>`;
   }
 }
 
@@ -110,11 +127,14 @@ function render() {
   );
 
   const totalEpisodes = filtered.reduce((acc, item) => acc + item.progressSum, 0);
+  const totalSeasons = filtered.reduce((acc, item) => acc + item.seasons.length, 0);
+
   document.getElementById("stat-franchises").textContent = filtered.length;
   document.getElementById("stat-episodes").textContent = totalEpisodes;
+  document.getElementById("stat-seasons").textContent = totalSeasons;
 
   if (!filtered.length) {
-    container.innerHTML = `<div class="empty-state">No hay animes que coincidan en esta sección.</div>`;
+    container.innerHTML = `<div class="empty-state">No hay animes que coincidan en esta pestaña.</div>`;
     return;
   }
 
@@ -139,9 +159,21 @@ document.querySelectorAll(".tabs button").forEach((btn) => {
   });
 });
 
+document.querySelectorAll(".theme-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".theme-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.body.setAttribute("data-theme", btn.dataset.theme);
+  });
+});
+
 document.getElementById("search-input").addEventListener("input", (e) => {
   searchQuery = e.target.value.trim();
   render();
+});
+
+document.getElementById("jump-to-list").addEventListener("click", () => {
+  document.getElementById("list-toolbar").scrollIntoView({ behavior: "smooth" });
 });
 
 fetchAniList();
