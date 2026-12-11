@@ -44,6 +44,31 @@ function getAnimeName(media) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+async function requestAniList(query) {
+  const res = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({
+      query,
+      variables: { userName: ANILIST_USER }
+    })
+  });
+
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+
+  const json = await res.json();
+  if (json.errors?.length) {
+    throw new Error(json.errors[0].message || "Error en consulta GraphQL");
+  }
+
+  return json?.data?.MediaListCollection?.lists || [];
+}
+
 async function fetchAniList() {
   const query = `
     query ($userName: String) {
@@ -67,14 +92,15 @@ async function fetchAniList() {
   `;
 
   try {
-    const res = await fetch("https://graphql.anilist.co", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ query, variables: { userName: ANILIST_USER } })
-    });
+    let lists;
+    try {
+      lists = await requestAniList(query);
+    } catch (_) {
+      // Pequeña pausa y segundo intento por si AniList limitó momentáneamente
+      await new Promise((r) => setTimeout(r, 900));
+      lists = await requestAniList(query);
+    }
 
-    const json = await res.json();
-    const lists = json?.data?.MediaListCollection?.lists || [];
     const bucket = { CURRENT: new Map(), COMPLETED: new Map(), PLANNING: new Map() };
 
     for (const list of lists) {
@@ -110,7 +136,7 @@ async function fetchAniList() {
     render();
   } catch (err) {
     document.getElementById("list").innerHTML =
-      `<div class="empty-state">No se pudo cargar la lista de AniList.</div>`;
+      `<div class="empty-state">No se pudo cargar la lista de AniList (${err.message}). Intenta recargar en unos segundos.</div>`;
   }
 }
 
