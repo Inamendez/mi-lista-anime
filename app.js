@@ -1,12 +1,12 @@
-const ANILIST_USER = "inazauru"; // <-- Cambia esto por tu usuario de AniList
+const ANILIST_USER = "inazauru";
 
-// Aquí puedes forzar que distintas temporadas caigan en la misma franquicia
 const FRANCHISE_OVERRIDES = {
   "boku no hero academia": "Boku no Hero Academia",
   "my hero academia": "Boku no Hero Academia"
 };
 
 let currentTab = "CURRENT";
+let searchQuery = "";
 let groupedByStatus = { CURRENT: [], COMPLETED: [], PLANNING: [] };
 
 function getFranchiseName(media) {
@@ -50,70 +50,83 @@ async function fetchAniList() {
     }
   `;
 
-  const res = await fetch("https://graphql.anilist.co", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify({ query, variables: { userName: ANILIST_USER } })
-  });
+  try {
+    const res = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ query, variables: { userName: ANILIST_USER } })
+    });
 
-  const json = await res.json();
-  const lists = json?.data?.MediaListCollection?.lists || [];
-  const bucket = { CURRENT: new Map(), COMPLETED: new Map(), PLANNING: new Map() };
+    const json = await res.json();
+    const lists = json?.data?.MediaListCollection?.lists || [];
+    const bucket = { CURRENT: new Map(), COMPLETED: new Map(), PLANNING: new Map() };
 
-  for (const list of lists) {
-    for (const entry of list.entries || []) {
-      const status = entry.status || list.status;
-      if (!bucket[status]) continue;
+    for (const list of lists) {
+      for (const entry of list.entries || []) {
+        const status = entry.status || list.status;
+        if (!bucket[status]) continue;
 
-      const media = entry.media;
-      const franchise = getFranchiseName(media);
-      const key = franchise.toLowerCase();
+        const media = entry.media;
+        const franchise = getFranchiseName(media);
+        const key = franchise.toLowerCase();
 
-      if (!bucket[status].has(key)) {
-        bucket[status].set(key, {
-          name: franchise,
-          cover: media.coverImage?.large || "",
-          progressSum: 0,
-          episodesSum: 0,
-          seasons: []
-        });
+        if (!bucket[status].has(key)) {
+          bucket[status].set(key, {
+            name: franchise,
+            cover: media.coverImage?.large || "",
+            progressSum: 0,
+            episodesSum: 0,
+            seasons: []
+          });
+        }
+
+        const item = bucket[status].get(key);
+        const title = media.title.english || media.title.romaji;
+        item.progressSum += entry.progress || 0;
+        item.episodesSum += media.episodes || 0;
+        item.seasons.push(`${title} (${entry.progress || 0}/${media.episodes || "?"})`);
       }
-
-      const item = bucket[status].get(key);
-      const title = media.title.english || media.title.romaji;
-      item.progressSum += entry.progress || 0;
-      item.episodesSum += media.episodes || 0;
-      item.seasons.push(`${title} (${entry.progress || 0}/${media.episodes || "?"})`);
     }
+
+    groupedByStatus = {
+      CURRENT: Array.from(bucket.CURRENT.values()),
+      COMPLETED: Array.from(bucket.COMPLETED.values()),
+      PLANNING: Array.from(bucket.PLANNING.values())
+    };
+
+    render();
+  } catch (err) {
+    document.getElementById("list").innerHTML =
+      `<div class="empty-state">No se pudo cargar la lista de AniList.</div>`;
   }
-
-  groupedByStatus = {
-    CURRENT: Array.from(bucket.CURRENT.values()),
-    COMPLETED: Array.from(bucket.COMPLETED.values()),
-    PLANNING: Array.from(bucket.PLANNING.values())
-  };
-
-  render();
 }
 
 function render() {
   const container = document.getElementById("list");
-  const items = groupedByStatus[currentTab] || [];
+  const allItems = groupedByStatus[currentTab] || [];
+  const filtered = allItems.filter((item) =>
+    item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.seasons.some((s) => s.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
 
-  if (!items.length) {
-    container.innerHTML = "<p>No hay animes en esta sección o revisa tu usuario de AniList.</p>";
+  const totalEpisodes = filtered.reduce((acc, item) => acc + item.progressSum, 0);
+  document.getElementById("stat-franchises").textContent = filtered.length;
+  document.getElementById("stat-episodes").textContent = totalEpisodes;
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state">No hay animes que coincidan en esta sección.</div>`;
     return;
   }
 
-  container.innerHTML = items.map((item) => `
-    <div class="card">
+  container.innerHTML = filtered.map((item) => `
+    <article class="card">
       ${item.cover ? `<img src="${item.cover}" alt="${item.name}">` : ""}
-      <div>
-        <strong>${item.name}</strong>
-        <div>Caps: ${item.progressSum} / ${item.episodesSum || "?"}</div>
+      <div class="card-body">
+        <h2 class="card-title">${item.name}</h2>
+        <span class="badge">Caps: ${item.progressSum} / ${item.episodesSum || "?"}</span>
         <div class="seasons">${item.seasons.join(" • ")}</div>
       </div>
-    </div>
+    </article>
   `).join("");
 }
 
@@ -124,6 +137,11 @@ document.querySelectorAll(".tabs button").forEach((btn) => {
     currentTab = btn.dataset.status;
     render();
   });
+});
+
+document.getElementById("search-input").addEventListener("input", (e) => {
+  searchQuery = e.target.value.trim();
+  render();
 });
 
 fetchAniList();
