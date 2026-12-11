@@ -3,17 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi Lista de Anime</title>
+  <title>Mi Lista de Anime — inazauru</title>
   <style>
     :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef2f8;
+      --text: #1c2230;
+      --muted: #647087;
+      --accent: #6c88c4;
+      --accent-dark: #4e69a6;
+      --accent-soft: #e8eefb;
+      --border: #dfe6f2;
+      --banner-grad: linear-gradient(115deg, #7f9ad3 0%, #9db4e3 52%, #c9d8f5 100%);
+    }
+
+    body[data-theme="rose"] {
+      --bg: #fdf6f8;
+      --surface: #ffffff;
+      --surface-soft: #faecef;
+      --text: #271b20;
+      --muted: #785e68;
+      --accent: #e06d85;
+      --accent-dark: #c45169;
+      --accent-soft: #fde8ed;
+      --border: #f3dce2;
+      --banner-grad: linear-gradient(115deg, #e98ca0 0%, #f3aebc 55%, #fbd6df 100%);
+    }
+
+    body[data-theme="warm"] {
       --bg: #f6f2ee;
       --surface: #ffffff;
       --surface-soft: #ece6df;
       --text: #1f1b18;
       --muted: #6e655f;
-      --accent: #e06d85;
-      --accent-soft: #fde8ed;
+      --accent: #b87a4b;
+      --accent-dark: #965e34;
+      --accent-soft: #f6ece3;
       --border: #e4ddd5;
+      --banner-grad: linear-gradient(115deg, #d7b292 0%, #e7ccb2 55%, #f4e5d6 100%);
     }
 
     * { box-sizing: border-box; }
@@ -23,61 +51,150 @@
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 28px 20px 60px;
+      padding: 24px 20px 64px;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
     }
 
-    .hero {
-      background: linear-gradient(120deg, #f9d8df 0%, #f5e6d8 55%, #e9eef8 100%);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 28px 32px;
+    .top-bar {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 20px;
-      box-shadow: 0 10px 30px rgba(31, 27, 24, 0.05);
-    }
-
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: 2rem;
-      letter-spacing: -0.02em;
-    }
-
-    .hero p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.98rem;
-    }
-
-    .stats {
-      display: flex;
+      flex-wrap: wrap;
       gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    .theme-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .stat-pill {
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(31, 27, 24, 0.08);
-      border-radius: 16px;
-      padding: 12px 16px;
-      min-width: 115px;
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    .stat-pill strong {
+    .theme-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .banner {
+      position: relative;
+      background: var(--banner-grad);
+      border-radius: 26px;
+      padding: 34px 36px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(28, 34, 48, 0.08);
+      color: #ffffff;
+    }
+
+    .banner-content {
+      max-width: 560px;
+      z-index: 2;
+    }
+
+    .banner-kicker {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+
+    .banner h1 {
+      margin: 0 0 8px;
+      font-size: 2.2rem;
+      line-height: 1.1;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .banner p {
+      margin: 0 0 18px;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .banner-btn {
+      display: inline-block;
+      background: #ffffff;
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      border: none;
+    }
+
+    .banner-character {
+      max-height: 230px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 18px;
+      z-index: 2;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.15));
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-card strong {
       display: block;
-      font-size: 1.35rem;
+      font-size: 1.45rem;
       color: var(--text);
     }
 
-    .stat-pill span {
-      font-size: 0.8rem;
+    .stat-card span {
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
@@ -87,7 +204,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      margin: 24px 0;
+      margin: 24px 0 20px;
     }
 
     .tabs {
@@ -104,20 +221,15 @@
       background: var(--surface);
       color: var(--text);
       font-weight: 600;
-      font-size: 0.92rem;
-      transition: all 0.2s ease;
-    }
-
-    .tabs button:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
+      font-size: 0.9rem;
+      transition: all 0.18s ease;
     }
 
     .tabs button.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
-      box-shadow: 0 6px 16px rgba(224, 109, 133, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
     }
 
     .search-box input {
@@ -126,13 +238,9 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.92rem;
-      min-width: 230px;
+      font-size: 0.9rem;
+      min-width: 240px;
       outline: none;
-    }
-
-    .search-box input:focus {
-      border-color: var(--accent);
     }
 
     .grid {
@@ -144,25 +252,25 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 14px;
       display: flex;
       gap: 14px;
       align-items: flex-start;
-      box-shadow: 0 6px 18px rgba(31, 27, 24, 0.04);
+      box-shadow: 0 6px 18px rgba(28, 34, 48, 0.04);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .card:hover {
       transform: translateY(-3px);
-      box-shadow: 0 12px 24px rgba(31, 27, 24, 0.08);
+      box-shadow: 0 12px 24px rgba(28, 34, 48, 0.08);
     }
 
     .card img {
-      width: 82px;
-      height: 118px;
+      width: 84px;
+      height: 120px;
       object-fit: cover;
-      border-radius: 14px;
+      border-radius: 15px;
       flex-shrink: 0;
       background: var(--surface-soft);
     }
@@ -173,8 +281,8 @@
     }
 
     .card-title {
-      margin: 0 0 6px;
-      font-size: 1.05rem;
+      margin: 0 0 7px;
+      font-size: 1.04rem;
       font-weight: 700;
       line-height: 1.25;
     }
@@ -182,16 +290,16 @@
     .badge {
       display: inline-block;
       background: var(--accent-soft);
-      color: #b8435c;
+      color: var(--accent-dark);
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
     }
 
     .seasons {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--muted);
       line-height: 1.45;
     }
@@ -205,40 +313,78 @@
       text-align: center;
       color: var(--muted);
     }
+
+    @media (max-width: 720px) {
+      .banner {
+        flex-direction: column;
+        text-align: center;
+        padding: 26px 20px;
+      }
+      .banner-character {
+        max-height: 180px;
+      }
+    }
   </style>
 </head>
-<body>
+<body data-theme="sky">
   <div class="container">
-    <header class="hero">
-      <div>
-        <h1>Mi Lista de Anime</h1>
-        <p>Franquicias agrupadas y capítulos acumulados desde AniList</p>
+    <div class="top-bar">
+      <div class="brand-tag">@inazauru • AniList Tracker</div>
+      <div class="theme-switcher">
+        <button class="theme-btn active" data-theme="sky">Estilo Layla</button>
+        <button class="theme-btn" data-theme="rose">Estilo Bocchi</button>
+        <button class="theme-btn" data-theme="warm">Estilo Crema</button>
       </div>
-      <div class="stats">
-        <div class="stat-pill">
-          <strong id="stat-franchises">0</strong>
-          <span>Franquicias aquí</span>
-        </div>
-        <div class="stat-pill">
-          <strong id="stat-episodes">0</strong>
-          <span>Caps acumulados</span>
-        </div>
-      </div>
-    </header>
+    </div>
 
-    <div class="toolbar">
+    <!-- Personaliza aquí tu título, descripción, botón y la URL de tu imagen decorativa -->
+    <section class="banner">
+      <div class="banner-content">
+        <span class="banner-kicker">COLECCIÓN PERSONAL</span>
+        <h1 id="banner-title">Mi Diario de Anime</h1>
+        <p id="banner-desc">
+          Todas mis series agrupadas por franquicia para contar cada historia como una sola y sumar mis capítulos vistos.
+        </p>
+        <button class="banner-btn" id="jump-to-list">Ver mi lista</button>
+      </div>
+      <!-- Cambia el src por la URL de cualquier imagen/personaje que quieras en el banner -->
+      <img
+        id="banner-image"
+        class="banner-character"
+        src="https://s4.anilist.co/file/anilistcdn/character/large/b276984-2yY4nN5v0t6W.png"
+        alt="Personaje del banner"
+        onerror="this.style.display='none'"
+      />
+    </section>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <strong id="stat-franchises">0</strong>
+        <span>Franquicias en esta pestaña</span>
+      </div>
+      <div class="stat-card">
+        <strong id="stat-episodes">0</strong>
+        <span>Capítulos vistos acumulados</span>
+      </div>
+      <div class="stat-card">
+        <strong id="stat-seasons">0</strong>
+        <span>Entradas de AniList agrupadas</span>
+      </div>
+    </div>
+
+    <div class="toolbar" id="list-toolbar">
       <div class="tabs">
         <button class="active" data-status="CURRENT">Viendo</button>
         <button data-status="COMPLETED">Vistos</button>
         <button data-status="PLANNING">Quiero ver</button>
       </div>
       <div class="search-box">
-        <input id="search-input" type="search" placeholder="Buscar franquicia..." />
+        <input id="search-input" type="search" placeholder="Buscar franquicia o temporada..." />
       </div>
     </div>
 
     <main id="list" class="grid">
-      <div class="empty-state">Cargando lista desde AniList...</div>
+      <div class="empty-state">Cargando lista de @inazauru desde AniList...</div>
     </main>
   </div>
 
